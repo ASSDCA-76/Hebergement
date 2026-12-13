@@ -26,7 +26,7 @@ function page({ titre, u, corps, demande = null, sousNav = null, live = null, ac
   return html`<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titre} — ASSDCA hébergement d’urgence</title>
-<link rel="stylesheet" href="/static/app.css"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/app.css?v=${VERSION}"><link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1C1C68"><link rel="icon" href="/static/icone-192.png">
 </head><body${live ? brut(` data-live="${Number(live)}"`) : ''}>
 ${demande && demande.exercice ? html`<div class="bandeau-exercice">EXERCICE — aucun moyen réel n’est engagé</div>` : ''}
@@ -37,7 +37,7 @@ ${u ? html`<nav class="nav">${nav.map(([h, l]) => html`<a href="${h}"${actif ===
 ${mairie ? html`<div class="rappel-secours" role="note"><strong>En cas d’urgence vitale, appelez le 18, le 15 ou le 112.</strong> Cet outil ne remplace pas l’alerte des secours.</div>` : ''}
 ${sousNav ? html`<div class="disposition">${sousNav}${contenuPrincipal(large, alerte, corps)}</div>` : contenuPrincipal(large, alerte, corps)}
 <div id="maj" class="maj" hidden>Nouvelles informations disponibles — <a href="">actualiser</a></div>
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js?v=${VERSION}" defer></script>
 </body></html>`;
 }
 
@@ -47,6 +47,9 @@ ${alerte ? html`<div class="message ${alerte.type || 'info'}">${alerte.texte}</d
 ${corps}
 </main>`;
 }
+
+// Change à chaque démarrage : le navigateur recharge toujours la mise en forme à jour.
+const VERSION = Date.now().toString(36);
 
 // Base de données, pour les compteurs du menu (renseignée au démarrage de l'application).
 let base = null;

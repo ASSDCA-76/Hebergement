@@ -86,7 +86,7 @@
       if (h === ici || (!meilleur && h === location.pathname)) meilleur = a;
     });
     if (meilleur) { meilleur.classList.add('actif'); meilleur.closest('details').open = true; }
-    if (window.innerWidth <= 900) menu.querySelector('.menu-repli').open = false;
+    if (window.innerWidth <= 640) menu.querySelector('.menu-repli').open = false;
   }
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
