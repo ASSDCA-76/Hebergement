@@ -6,7 +6,7 @@ const QRCode = require('qrcode');
 const { iso, ajouterMinutes, maintenant, jeton, verifierMotDePasse, verifierTotp, codeTotp, nouveauSecretTotp, html, json } = require('./outils');
 const { aRole, auditer, bus, ROLES_MAIRIE } = require('./services/socle');
 const { ErreurMetier } = require('./services/demandes');
-const { page } = require('./vues/gabarit');
+const { page, definirBase } = require('./vues/gabarit');
 
 const DUREE_SESSION_H = 12;
 
@@ -16,6 +16,7 @@ function creerApp({ db, demo = false }) {
   app.set('trust proxy', 1);
   app.locals.db = db;
   app.locals.demo = demo;
+  definirBase(db);
 
   app.use((req, res, next) => {
     res.set({

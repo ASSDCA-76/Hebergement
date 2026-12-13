@@ -40,7 +40,7 @@ module.exports = (app) => {
         <p class="petit">Suivez la fiche réflexe <a href="/pc/${d.id}/fiches#ouverture">« Ouverture du centre »</a>.</p></section>` : ''}
       ${ouvert && !d.operationnelle_le && estChef(req.u, d) ? html`<form method="post" action="/pc/${d.id}/centre/operationnel" class="carte"><button class="btn principal grand">Déclarer le centre opérationnel (notifié à la mairie)</button></form>` : ''}
       <div class="grille-2">
-        <section class="carte"><h2>Plan d’occupation</h2>
+        <section class="carte" id="plan"><h2>Plan d’occupation</h2>
           ${Object.entries(ZONES).map(([z, l]) => {
     const cz = p.filter((x) => x.zone === z);
     if (!cz.length) return '';

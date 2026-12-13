@@ -35,30 +35,61 @@ ${u ? html`<nav class="nav">${nav.map(([h, l]) => html`<a href="${h}"${actif ===
 <div class="qui"><span>${u.nom}</span><form method="post" action="/deconnexion"><button class="lien">Déconnexion</button></form></div>` : ''}
 </header>
 ${mairie ? html`<div class="rappel-secours" role="note"><strong>En cas d’urgence vitale, appelez le 18, le 15 ou le 112.</strong> Cet outil ne remplace pas l’alerte des secours.</div>` : ''}
-${sousNav || ''}
-<main class="${large ? 'large' : ''}">
-${alerte ? html`<div class="message ${alerte.type || 'info'}">${alerte.texte}</div>` : ''}
-${corps}
-</main>
+${sousNav ? html`<div class="disposition">${sousNav}${contenuPrincipal(large, alerte, corps)}</div>` : contenuPrincipal(large, alerte, corps)}
 <div id="maj" class="maj" hidden>Nouvelles informations disponibles — <a href="">actualiser</a></div>
 <script src="/static/app.js" defer></script>
 </body></html>`;
 }
 
-// Sous-navigation d'un dispositif côté ASSDCA.
+function contenuPrincipal(large, alerte, corps) {
+  return html`<main class="${large ? 'large' : ''}">
+${alerte ? html`<div class="message ${alerte.type || 'info'}">${alerte.texte}</div>` : ''}
+${corps}
+</main>`;
+}
+
+// Base de données, pour les compteurs du menu (renseignée au démarrage de l'application).
+let base = null;
+const definirBase = (db) => { base = db; };
+
+function compteursMenu(d) {
+  if (!base) return {};
+  const n = (sql, ...p) => base.get(sql, ...p).n;
+  return {
+    presents: n("SELECT COUNT(*) n FROM impliques WHERE demande_id = ? AND fusionne_dans IS NULL AND statut IN ('enregistre','present')", d.id),
+    sortis: n("SELECT COUNT(*) n FROM impliques WHERE demande_id = ? AND fusionne_dans IS NULL AND statut = 'sorti_temporairement'", d.id),
+    alertes: n("SELECT COUNT(*) n FROM impliques WHERE demande_id = ? AND fusionne_dans IS NULL AND (statut = 'non_retrouve' OR mineur_non_accompagne = 1 OR (statut = 'sorti_temporairement' AND alerte_retour_le IS NOT NULL))", d.id),
+    aFaire: n("SELECT COUNT(*) n FROM requetes WHERE demande_id = ? AND statut != 'fait'", d.id),
+    urgentes: n("SELECT COUNT(*) n FROM requetes WHERE demande_id = ? AND statut != 'fait' AND urgent = 1", d.id),
+    attente: n("SELECT COUNT(*) n FROM mobilisations WHERE demande_id = ? AND reponse = 'en_attente'", d.id),
+    pointage: n('SELECT COUNT(*) n FROM pointages WHERE demande_id = ? AND clos_le IS NULL', d.id),
+    fiches: base.all('SELECT code, titre FROM fiches_reflexes ORDER BY id'),
+  };
+}
+
+// Menu de gestion du CARE, à gauche : rubriques et sous-menus, selon le profil.
 function navDispositif(d, u, actif) {
-  const base = `/pc/${d.id}`;
-  const onglets = [
-    ['', 'Synthèse'], ['/mobilisation', 'Mobilisation'], ['/lot', 'Lot'], ['/centre', 'Centre'],
-    ['/impliques', 'Impliqués'], ['/enregistrer', 'Enregistrer'], ['/acces', 'Contrôle des accès'], ['/pointage', 'Pointage'],
-    ['/demandes', 'Demandes'], ['/proches', 'Proches'], ['/fiches', 'Fiches réflexes'], ['/main-courante', 'Main courante'],
-    ['/messagerie', 'Messagerie'], ['/cloture', 'Clôture'],
-  ];
-  const visibles = aRole(u, 'controle_acces') && !aRole(u, 'chef_dispositif', 'resp_accueil', 'admin', 'cadre_astreinte')
-    ? onglets.filter(([o]) => ['/acces', '/pointage'].includes(o)) : onglets;
-  return html`<div class="dispositif-tete"><div><span class="ref">${d.reference}</span> ${badgeDemande(d.statut)}
-  <span class="muted">${d.nature} — ${d.nb_personnes} pers. estimées</span></div></div>
-  <nav class="sous-nav">${visibles.map(([o, l]) => html`<a href="${base}${o}"${actif === o ? brut(' class="actif"') : ''}>${l}</a>`)}</nav>`;
+  const b = `/pc/${d.id}`;
+  const c = compteursMenu(d);
+  const pastille = (v, alerte) => (v ? html` <span class="pastille ${alerte ? 'alerte' : ''}">${v}</span>` : '');
+  const accesSeul = aRole(u, 'controle_acces') && !aRole(u, 'chef_dispositif', 'resp_accueil', 'benevole_accueil', 'admin', 'cadre_astreinte') && d.chef_dispositif_id !== u.id;
+  const nominatif = aRole(u, 'chef_dispositif', 'resp_accueil', 'benevole_accueil', 'admin', 'cadre_astreinte') || d.chef_dispositif_id === u.id;
+  const rubriques = [
+    { titre: 'Pilotage', onglets: ['', '/centre'], liens: [[b, 'Synthèse'], [`${b}/centre`, 'Tableau de bord du CARE'], [`${b}/centre#plan`, 'Plan d’occupation'], [`${b}/points`, 'Points de situation']] },
+    { titre: 'Équipe et moyens', onglets: ['/mobilisation', '/lot'], liens: [[`${b}/mobilisation`, 'Mobilisation', pastille(c.attente)], [`${b}/lot`, 'Lot : départ, consommation, retour'], ['/lot', 'Inventaire du lot']] },
+    nominatif && { titre: 'Impliqués', onglets: ['/impliques', '/enregistrer'], liens: [[`${b}/impliques`, 'Liste des impliqués', pastille(c.presents)], [`${b}/enregistrer`, 'Enregistrer une arrivée'], [`/hors-ligne/${d.id}`, 'Enregistrement hors connexion'], [`${b}/depart`, 'Départs et solutions de sortie']] },
+    { titre: 'Sécurité', onglets: ['/acces', '/pointage'], liens: [[`${b}/acces`, 'Contrôle des accès', pastille(c.sortis)], [`${b}/pointage`, c.pointage ? 'Pointage général (en cours)' : 'Pointage général', pastille(c.alertes, true)], [`${b}/evacuation`, 'Liste d’évacuation']] },
+    nominatif && { titre: 'Accompagnement', onglets: ['/demandes', '/proches'], liens: [[`${b}/demandes`, 'Demandes des impliqués', pastille(c.aFaire, c.urgentes)], [`${b}/proches`, 'Renseignements aux proches']] },
+    { titre: 'Communication', onglets: ['/messagerie', '/main-courante'], liens: [[`${b}/messagerie`, 'Messagerie avec la mairie'], [`${b}/main-courante`, 'Main courante']] },
+    { titre: 'Fiches réflexes', onglets: ['/fiches'], liens: (c.fiches || []).map((f) => [`${b}/fiches#${f.code}`, f.titre]) },
+    { titre: 'Fin de dispositif', onglets: ['/cloture'], liens: [[`${b}/cloture`, 'Levée et clôture'], [`${b}/bilan`, 'Bilan']] },
+  ].filter(Boolean).filter((g) => !accesSeul || g.titre === 'Sécurité');
+  return html`<aside class="menu-care"><details class="menu-repli" open><summary>☰ Menu du CARE</summary>
+    <div class="care-tete"><span class="care-titre">CARE</span><span class="ref">${d.reference}</span>${badgeDemande(d.statut)}
+      <p>${d.nature} — ${d.nb_personnes} pers. estimées</p>${c.alertes ? html`<a class="care-alerte" href="${b}/centre">⚠ ${c.alertes} alerte(s) en cours</a>` : ''}</div>
+    ${rubriques.map((g) => html`<details class="rubrique"${g.onglets.includes(actif) || !actif && g.titre === 'Pilotage' ? brut(' open') : ''}><summary>${g.titre}</summary>
+      <ul>${g.liens.map(([h, l, p]) => html`<li><a href="${h}">${l}${p || ''}</a></li>`)}</ul></details>`)}
+  </details></aside>`;
 }
 
 const COULEURS_DEMANDE = { transmise: 'rouge', prise_en_compte: 'orange', acceptee: 'orange', engagee: 'bleu', operationnelle: 'vert', levee: 'gris', cloturee: 'gris', reorientee: 'gris' };
@@ -79,4 +110,4 @@ function chronologieDemande(jalons) {
   return html`<ol class="jalons">${jalons.map(([l, t]) => html`<li class="${t ? 'fait' : ''}"><span>${l}</span><time>${t ? heure(t) : '—'}</time></li>`)}</ol>`;
 }
 
-module.exports = { page, navDispositif, badgeDemande, badgeImplique, chiffre, mainCouranteListe, chronologieDemande };
+module.exports = { page, navDispositif, definirBase, badgeDemande, badgeImplique, chiffre, mainCouranteListe, chronologieDemande };

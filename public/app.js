@@ -77,5 +77,17 @@
     });
   });
 
+  // Menu du CARE : lien de la page affichée en surbrillance ; menu replié sur téléphone.
+  var menu = document.querySelector('.menu-care');
+  if (menu) {
+    var ici = location.pathname + location.hash, meilleur = null;
+    menu.querySelectorAll('.rubrique a').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (h === ici || (!meilleur && h === location.pathname)) meilleur = a;
+    });
+    if (meilleur) { meilleur.classList.add('actif'); meilleur.closest('details').open = true; }
+    if (window.innerWidth <= 900) menu.querySelector('.menu-repli').open = false;
+  }
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 })();
