@@ -1,5 +1,13 @@
 @echo off
-set MODE=reel
+title ASSDCA - Hebergement d'urgence
+echo.
+echo  ASSDCA - HEBERGEMENT D'URGENCE
+echo.
+echo    1 - Utilisation reelle
+echo    2 - Demonstration (donnees fictives)
+echo.
+choice /c 12 /n /m "  Tapez 1 ou 2 : "
+if errorlevel 2 (set MODE=demo) else (set MODE=reel)
 title ASSDCA - Hebergement d'urgence
 set "DOSSIER=%~dp0"
 cd /d "%DOSSIER%"

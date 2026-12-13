@@ -9,9 +9,9 @@ Il faut donc une connexion internet la premiere fois.
 
 1. ESSAYER (DONNEES FICTIVES)
 -----------------------------
-- Windows : double-clic sur "DEMONSTRATION.bat".
-- Mac : clic droit sur "DEMONSTRATION.command" > Ouvrir (la premiere fois
-  seulement ; ensuite double-clic).
+- Windows : double-clic sur "DEMARRER" (DEMARRER.bat), puis tapez 2.
+- Mac : clic droit sur "DEMARRER.command" > Ouvrir (la premiere fois
+  seulement ; ensuite double-clic), puis tapez 2.
 - Le navigateur s'ouvre sur http://localhost:8092 avec un incendie fictif en cours
   (centre ouvert, 16 personnes accueillies).
 - Mot de passe de tous les comptes : Demo-2026!
@@ -30,7 +30,7 @@ Il faut donc une connexion internet la premiere fois.
 
 2. UTILISATION REELLE
 ---------------------
-- Double-clic sur "LANCER HEBERGEMENT URGENCE.bat" (Mac : ".command").
+- Double-clic sur "DEMARRER" (Mac : "DEMARRER.command"), puis tapez 1.
 - Premiere fois : le navigateur demande de creer le compte administrateur
   (uniquement possible sur ce PC).
 - Puis, dans Administration :

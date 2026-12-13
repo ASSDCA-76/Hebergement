@@ -10,7 +10,7 @@ Une mairie conventionnée sollicite l’association **depuis son espace, par un 
 
 ## Essayer en 2 minutes (données fictives)
 
-Le plus simple : télécharger le dépôt (bouton « Code » > « Download ZIP »), le décompresser puis double-cliquer sur `DEMONSTRATION.bat` (Windows) ou `DEMONSTRATION.command` (Mac). Node.js se télécharge tout seul au premier lancement. Voir `LISEZ-MOI.txt`.
+Le plus simple : télécharger le dépôt (bouton « Code » > « Download ZIP »), le décompresser puis double-cliquer sur `DEMARRER.bat` (Windows) ou `DEMARRER.command` (Mac) et choisir « 2 – Démonstration ». Node.js se télécharge tout seul au premier lancement. Voir `LISEZ-MOI.txt`.
 
 Pour les développeurs : `npm install`, `npm run demo:scenario`, puis `npm run demo` (http://localhost:8091).
 

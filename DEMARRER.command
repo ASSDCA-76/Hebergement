@@ -1,5 +1,7 @@
 #!/bin/bash
-MODE=demo
+echo; echo " ASSDCA - HEBERGEMENT D'URGENCE"; echo; echo "   1 - Utilisation reelle"; echo "   2 - Demonstration (donnees fictives)"; echo
+read -r -p "  Tapez 1 ou 2 puis Entree : " CHOIX
+[ "$CHOIX" = "2" ] && MODE=demo || MODE=reel
 # ASSDCA - Hebergement d'urgence (Mac). Double-clic ; la premiere fois : clic droit > Ouvrir.
 DOSSIER="$(cd "$(dirname "$0")" && pwd)"
 cd "$DOSSIER" || exit 1
