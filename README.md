@@ -36,7 +36,7 @@ Toutes les communes, personnes et adresses sont fictives.
 
 ## Adresse fixe
 
-La page `index.html`, publiée par GitHub Pages à l’adresse `https://assdca-76.github.io/Hebergement/`, retrouve le PC serveur (adresse annoncée et signée sur ntfy.sh, accès par cloudflared) et y redirige, sur le modèle de la régulation des DPS.
+La page `index.html`, publiée par GitHub Pages à l’adresse `https://assdca-76.github.io/hebergement/`, retrouve le PC serveur (adresse annoncée et signée sur ntfy.sh, accès par cloudflared) et y redirige, sur le modèle de la régulation des DPS.
 
 ## Mise en production sur un serveur (option)
 

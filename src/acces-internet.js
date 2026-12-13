@@ -1,7 +1,7 @@
 // Accès depuis internet, sur le modèle de « regul » :
 // - cloudflared ouvre une adresse https temporaire vers ce PC (aucun réglage de box) ;
 // - l'adresse est annoncée, signée, sur ntfy.sh ;
-// - la page fixe https://assdca-76.github.io/Hebergement/?k=… retrouve le PC et y redirige.
+// - la page fixe https://assdca-76.github.io/hebergement/?k=… retrouve le PC et y redirige.
 // Maintien d'éveil du PC tant que le serveur tourne (Windows ; sur Mac : caffeinate dans le lanceur).
 'use strict';
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
-const PAGE_RELAIS = 'https://assdca-76.github.io/Hebergement/';
+const PAGE_RELAIS = 'https://assdca-76.github.io/hebergement/';
 const ETAT = { etat: 'inactif', url: null, message: '', annonce: null };
 
 function cles(db) {
