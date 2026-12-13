@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASSDCA – Hébergement d’urgence</title>
+<meta name="theme-color" content="#1C1C68"><link rel="icon" href="public/icone-192.png"><link rel="apple-touch-icon" href="public/icone-192.png">
+<style>
+body{margin:0;font-family:"Open Sans",Arial,sans-serif;background:#F1F4F4;color:#1C1C68;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+img{width:96px}h1{font-family:Montserrat,Arial;font-size:22px;margin:.6em 0}
+p{max-width:460px;margin:.6em auto;line-height:1.45}.urgence{background:#fff3cd;border-radius:8px;padding:.6em;font-weight:700;color:#5a4300}
+.att{color:#6b7280;font-size:14px}.roue{width:28px;height:28px;border:4px solid #d9dee3;border-top-color:#1C1C68;border-radius:50%;margin:1em auto;animation:t 1s linear infinite}
+@keyframes t{to{transform:rotate(360deg)}}
+</style></head>
+<body><div>
+<img src="public/logo.png" alt="ASSDCA">
+<h1>Hébergement d’urgence</h1>
+<div id="roue" class="roue"></div>
+<p id="msg">Connexion au serveur de l’ASSDCA…</p>
+<p class="urgence">En cas d’urgence vitale : 18, 15 ou 112.</p>
+<p class="att" id="att"></p>
+</div>
+<script>
+// Page à adresse fixe : retrouve l'adresse du PC serveur annoncée (signée) sur ntfy.sh, puis y redirige.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var k = q.get('k');
+  try { if (k) localStorage.setItem('hu_k', k); else k = localStorage.getItem('hu_k'); } catch (e) {}
+  var p = q.get('p') || '/';
+  if (!/^\/(?!\/)/.test(p)) p = '/';
+  var msg = document.getElementById('msg'), att = document.getElementById('att');
+  if (!k || k.indexOf('.') < 0) { msg.textContent = 'Lien incomplet : utilisez l’adresse fournie par l’ASSDCA (QR code ou lien reçu).'; document.getElementById('roue').remove(); return; }
+  var sujet = k.split('.')[0], secret = k.slice(sujet.length + 1);
+
+  async function signe(url, sig) {
+    try {
+      var cle = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      var h = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', cle, new TextEncoder().encode(url)))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      return h.slice(0, 16) === sig;
+    } catch (e) { return false; }
+  }
+  async function annonce() {
+    var r = await fetch('https://ntfy.sh/' + encodeURIComponent(sujet) + '/json?poll=1&since=72h', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    var l = (await r.text()).trim().split('\n');
+    for (var i = l.length - 1; i >= 0; i--) {
+      var m; try { m = JSON.parse(l[i]); } catch (e) { continue; }
+      if (m.event !== 'message') continue;
+      var x = String(m.message || '').trim().split('#');
+      if (/^https:\/\/[^\s/]+$/.test(x[0]) && x[1] && await signe(x[0], x[1])) return x[0];
+    }
+    return null;
+  }
+  async function joignable(b) {
+    try { var r = await fetch(b + '/api/statut', { cache: 'no-store', signal: AbortSignal.timeout(6000) }); return r.ok && (await r.json()).actif; } catch (e) { return false; }
+  }
+  var essais = 0;
+  async function chercher() {
+    essais++;
+    try {
+      var u = await annonce();
+      if (u && await joignable(u)) { msg.textContent = 'Serveur trouvé, ouverture…'; location.replace(u + p); return; }
+      msg.textContent = u ? 'Le serveur de l’ASSDCA ne répond pas pour le moment.' : 'Le serveur de l’ASSDCA n’a pas encore annoncé son adresse.';
+    } catch (e) { msg.textContent = 'Pas d’accès à internet sur cet appareil.'; }
+    att.textContent = 'Nouvel essai dans 15 secondes (essai ' + essais + '). Si cela dure, appelez l’astreinte de l’ASSDCA.';
+    setTimeout(chercher, 15000);
+  }
+  chercher();
+})();
+</script>
+</body></html>

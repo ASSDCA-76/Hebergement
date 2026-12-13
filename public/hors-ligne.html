@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enregistrement hors connexion — ASSDCA</title><link rel="stylesheet" href="/static/app.css"><meta name="theme-color" content="#1C1C68"></head>
+<body>
+<header class="entete"><a class="marque" href="/"><img src="/static/logo.png" alt=""><span><strong>ASSDCA</strong><small>Enregistrement hors connexion</small></span></a>
+<div class="qui"><span id="etat-reseau" class="badge">…</span></div></header>
+<main>
+  <div id="contexte" class="message info">Chargement…</div>
+  <form id="form" class="carte grille-form" autocomplete="off">
+    <label>N° de bracelet<input name="bracelet" required inputmode="numeric" autofocus></label>
+    <label>Nom<input name="nom"></label><label>Prénom<input name="prenom"></label>
+    <label>Année de naissance<input name="annee_naissance" inputmode="numeric" maxlength="4"></label>
+    <label class="case"><input type="checkbox" name="mineur" value="1"> Mineur</label>
+    <label>Rattacher au foyer du bracelet<input name="foyer_bracelet" inputmode="numeric" placeholder="vide = nouveau foyer"></label>
+    <fieldset class="pleine"><legend>Besoins particuliers (aucune information médicale)</legend><div class="cases" id="besoins"></div></fieldset>
+    <fieldset class="pleine"><legend>Information et accords</legend>
+      <label class="case"><input type="checkbox" name="information_remise" value="1"> Mention d’information remise</label>
+      <label class="case"><input type="checkbox" name="accord_proches" value="1"> Accepte que sa présence soit confirmée à ses proches</label>
+      <label class="case"><input type="checkbox" name="presence_confidentielle" value="1"> Présence à ne pas communiquer</label></fieldset>
+    <div class="actions pleine"><button class="btn principal grand">Enregistrer sur cet appareil</button></div>
+  </form>
+  <section class="carte"><h2>En attente de synchronisation : <span id="nb">0</span></h2>
+    <p class="petit muted">Les fiches restent sur cet appareil jusqu’à leur envoi. Ne videz pas les données du navigateur. En cas de panne de l’appareil, utilisez les fiches papier numérotées du lot.</p>
+    <button id="synchroniser" class="btn">Synchroniser maintenant</button>
+    <ul id="file"></ul></section>
+</main>
+<script src="/static/hors-ligne.js"></script>
+</body></html>

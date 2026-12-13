@@ -1,0 +1,13 @@
+# Déploiement type : un conteneur derrière un proxy HTTPS (Caddy, Traefik ou nginx) sur un VPS hébergé en France.
+services:
+  hebergement:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      COOKIE_SECURE: "1"              # obligatoire derrière HTTPS
+      URL_PUBLIQUE: "https://hebergement.assdca.fr"   # adresse utilisée dans les liens SMS — à adapter
+      # MODE_DEMO: "1"                # données fictives et codes affichés : JAMAIS en production
+    volumes:
+      - ./data:/app/data              # base SQLite : à sauvegarder chaque jour

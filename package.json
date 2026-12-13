@@ -1,0 +1,22 @@
+{
+  "name": "assdca-hebergement-urgence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ASSDCA — plateforme de déclenchement et de gestion du lot hébergement d'urgence",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "demo": "node --disable-warning=ExperimentalWarning server.js --demo",
+    "init": "node --disable-warning=ExperimentalWarning scripts/init.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "demo:scenario": "node --disable-warning=ExperimentalWarning scripts/scenario-demo.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4"
+  }
+}

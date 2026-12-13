@@ -1,0 +1,69 @@
+ASSDCA - HEBERGEMENT D'URGENCE
+Plateforme de declenchement et de gestion du lot hebergement d'urgence
+======================================================================
+
+Rien a installer : le premier lancement telecharge tout seul ce qu'il faut
+(Node.js et l'outil d'acces internet cloudflared) dans le dossier "outils".
+Il faut donc une connexion internet la premiere fois.
+
+
+1. ESSAYER (DONNEES FICTIVES)
+-----------------------------
+- Windows : double-clic sur "DEMONSTRATION.bat".
+- Mac : clic droit sur "DEMONSTRATION.command" > Ouvrir (la premiere fois
+  seulement ; ensuite double-clic).
+- Le navigateur s'ouvre sur http://localhost:8092 avec un incendie fictif en cours
+  (centre ouvert, 16 personnes accueillies).
+- Mot de passe de tous les comptes : Demo-2026!
+  Le code de verification s'affiche a l'ecran.
+    elu@demo.mairie        mairie (bouton de declenchement)
+    astreinte@demo.assdca  cadre d'astreinte
+    chef@demo.assdca       chef de dispositif
+    accueil@demo.assdca    responsable accueil
+    logistique@demo.assdca responsable logistique
+    acces@demo.assdca      controle des acces
+    admin@demo.assdca      administrateur
+- Conseil : une fenetre normale (mairie) et une fenetre de navigation privee
+  (cadre d'astreinte) pour voir les deux cotes en meme temps.
+- Les donnees de demonstration sont remises a zero a chaque lancement.
+
+
+2. UTILISATION REELLE
+---------------------
+- Double-clic sur "LANCER HEBERGEMENT URGENCE.bat" (Mac : ".command").
+- Premiere fois : le navigateur demande de creer le compte administrateur
+  (uniquement possible sur ce PC).
+- Puis, dans Administration :
+    * Acces internet : l'ADRESSE FIXE (et son QR code) a donner aux mairies
+      conventionnees et aux benevoles. Elle retrouve ce PC meme apres un
+      redemarrage, comme les pages de la regulation des DPS.
+    * Communes et conventions, Comptes, Astreinte (titulaire et suppleant).
+    * Parametres : passerelle SMS (voir 3), numero d'astreinte, delais.
+- Laisser la fenetre noire ouverte. Pour arreter : Ctrl + C.
+- La mise en veille du PC est bloquee tant que le serveur tourne.
+
+
+3. SMS
+------
+Meme telephone passerelle que pour la regulation des DPS :
+application "SMS Gateway for Android" en mode "Local Server", telephone branche
+et sur le meme Wi-Fi que le PC.
+Administration > Parametres : adresse (ex. http://192.168.1.50:8080),
+identifiant et mot de passe affiches par l'application, puis
+"Tester la passerelle".
+Sans passerelle, les SMS ne partent pas : ils sont seulement visibles dans
+Administration > Envois. Les appels vocaux automatiques ne sont pas possibles.
+
+
+4. A SAVOIR
+-----------
+- Le service n'est joignable que si ce PC est allume, connecte a internet et
+  la fenetre ouverte. Pour une astreinte 24 h/24 : un PC dedie, branche en
+  permanence (et un onduleur si possible).
+- En cas de panne : le numero d'astreinte reste le canal de secours, et le lot
+  contient les fiches papier numerotees.
+- SAUVEGARDE : copier regulierement le dossier "data" sur une cle USB ou dans
+  SharePoint. Il contient toute la base (comptes, dispositifs, impliques).
+- MISE A JOUR : remplacer tous les fichiers SAUF les dossiers "data" et "outils".
+- Avant toute utilisation reelle avec des personnes hebergees : avis du
+  delegue a la protection des donnees et exercice avec une commune pilote.
