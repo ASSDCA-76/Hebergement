@@ -114,3 +114,4 @@ body.document{background:#fff;max-width:900px;margin:1.5rem auto;padding:0 1rem}
 }
 .disposition>main{min-width:0}
 @media (max-width:700px){.ligne>*{max-width:100%}.chiffre{min-width:0;flex:1 1 30%}}
+.badge.poste{background:#fff;color:var(--marine);border:1px solid #fff}

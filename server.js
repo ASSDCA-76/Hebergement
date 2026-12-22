@@ -8,6 +8,7 @@ const dem = require('./src/services/demandes');
 const imp = require('./src/services/impliques');
 const centre = require('./src/services/centre');
 const acces = require('./src/acces-internet');
+const reseauLocal = require('./src/reseau-local');
 
 const demo = process.env.MODE_DEMO === '1' || process.argv.includes('--demo');
 const fichier = process.env.BASE_DONNEES || path.join(__dirname, 'data', demo ? 'demo.db' : 'hebergement.db');
@@ -37,4 +38,6 @@ app.listen(port, () => {
   console.log(`\n  ASSDCA - Hebergement d'urgence${demo ? '  (DEMONSTRATION, donnees fictives)' : ''}\n  Sur ce PC : http://localhost:${port}\n  Laissez cette fenetre ouverte. Pour arreter : Ctrl + C.\n`);
   if (process.argv.includes('--internet') && !demo) acces.demarrer(db, { base: __dirname, port });
   if (!demo) acces.maintenirEveil();
+  if (!demo) reseauLocal.demarrerAnnonce({ port, journal: (m) => console.log(`  ${m}`) });
+  if (!demo) console.log(`  Reseau local (postes du CARE, telephones) : http://${acces.ipLocale()}:${port}\n`);
 });

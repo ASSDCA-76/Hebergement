@@ -1,10 +1,22 @@
 #!/bin/bash
-echo; echo " ASSDCA - HEBERGEMENT D'URGENCE"; echo; echo "   1 - Utilisation reelle"; echo "   2 - Demonstration (donnees fictives)"; echo
-read -r -p "  Tapez 1 ou 2 puis Entree : " CHOIX
-[ "$CHOIX" = "2" ] && MODE=demo || MODE=reel
 # ASSDCA - Hebergement d'urgence (Mac). Double-clic ; la premiere fois : clic droit > Ouvrir.
 DOSSIER="$(cd "$(dirname "$0")" && pwd)"
 cd "$DOSSIER" || exit 1
+# Role de la cle : reconnu automatiquement apres la premiere utilisation.
+MODE=""
+[ -f "$DOSSIER/data/poste.json" ] && MODE=poste
+[ -f "$DOSSIER/data/secours.json" ] && MODE=secours
+[ -z "$MODE" ] && [ -f "$DOSSIER/data/hebergement.db" ] && MODE=reel
+if [ "$MODE" = "reel" ]; then read -r -t 4 -n 1 -p "  Poste de commandement dans 4 s (tapez D pour la demonstration) " T; [ "$T" = "D" ] || [ "$T" = "d" ] && MODE=demo; echo; fi
+if [ -z "$MODE" ]; then
+  echo; echo " ASSDCA - HEBERGEMENT D'URGENCE"; echo
+  echo "   1 - Poste de commandement (serveur du CARE)"
+  echo "   2 - Poste du CARE (accueil, poste de secours, autre poste)"
+  echo "   3 - Poste de commandement de secours"
+  echo "   4 - Demonstration (donnees fictives)"; echo
+  read -r -p "  Tapez 1, 2, 3 ou 4 puis Entree : " CHOIX
+  case "$CHOIX" in 2) MODE=poste ;; 3) MODE=secours ;; 4) MODE=demo ;; *) MODE=reel ;; esac
+fi
 mkdir -p "$DOSSIER/outils"
 xattr -dr com.apple.quarantine "$DOSSIER" 2>/dev/null
 ARCH=$(uname -m); [ "$ARCH" = "arm64" ] || ARCH=x64
@@ -21,7 +33,7 @@ if [ ! -x "$DOSSIER/outils/node" ]; then
   if [ $OK != 1 ]; then echo; echo " Telechargement de Node.js impossible : verifiez la connexion internet."; read -r -p " Entree pour fermer"; exit 1; fi
 fi
 
-if [ "$MODE" != "demo" ] && [ ! -x "$DOSSIER/outils/cloudflared" ]; then
+if [ "$MODE" != "demo" ] && [ "$MODE" != "poste" ] && [ ! -x "$DOSSIER/outils/cloudflared" ]; then
   echo; echo " Telechargement de l'outil d'acces internet (cloudflared)..."
   for A in arm64 amd64; do [ "$ARCH" = "x64" ] && [ $A = arm64 ] && continue
     if curl -fsL -o /tmp/cf-hu.tgz "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-$A.tgz"; then
@@ -32,14 +44,20 @@ if [ "$MODE" != "demo" ] && [ ! -x "$DOSSIER/outils/cloudflared" ]; then
 fi
 
 NODE=("$DOSSIER/outils/node" --experimental-sqlite --disable-warning=ExperimentalWarning)
-if [ "$MODE" = "demo" ]; then
-  export PORT=8092
-  "${NODE[@]}" "$DOSSIER/scripts/scenario-demo.js"
-  (sleep 3; open "http://localhost:8092") &
-  "${NODE[@]}" "$DOSSIER/server.js" --demo
-else
-  (sleep 3; open "http://localhost:8091") &
-  caffeinate -dims -w $$ &
-  "${NODE[@]}" "$DOSSIER/server.js" --internet
-fi
-echo; read -r -p " Le serveur s'est arrete. Entree pour fermer."
+case "$MODE" in
+  demo)
+    export PORT=8092
+    "${NODE[@]}" "$DOSSIER/scripts/scenario-demo.js"
+    (sleep 3; open "http://localhost:8092") &
+    "${NODE[@]}" "$DOSSIER/server.js" --demo ;;
+  poste)
+    "${NODE[@]}" "$DOSSIER/scripts/poste.js" ;;
+  secours)
+    caffeinate -dims -w $$ &
+    "${NODE[@]}" "$DOSSIER/scripts/secours.js" ;;
+  *)
+    (sleep 3; open "http://localhost:8091") &
+    caffeinate -dims -w $$ &
+    "${NODE[@]}" "$DOSSIER/server.js" --internet ;;
+esac
+echo; read -r -p " Arret. Entree pour fermer."

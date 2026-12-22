@@ -377,6 +377,34 @@ CREATE TABLE IF NOT EXISTS notifications (
   statut TEXT NOT NULL DEFAULT 'journalise'
 );
 
+-- Postes enrôlés (clés USB) : accueil, poste de secours, poste de commandement de secours…
+CREATE TABLE IF NOT EXISTS postes (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  type TEXT NOT NULL,                -- accueil | secours | pc | poste | pc_secours
+  jeton_hash TEXT NOT NULL UNIQUE,
+  cree_le TEXT NOT NULL,
+  cree_par INTEGER REFERENCES utilisateurs(id),
+  dernier_contact_le TEXT,
+  derniere_ip TEXT,
+  revoque INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS codes_enrolement (
+  id INTEGER PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  type TEXT NOT NULL,
+  nom TEXT NOT NULL,
+  expire_le TEXT NOT NULL,
+  utilise INTEGER NOT NULL DEFAULT 0,
+  cree_par INTEGER REFERENCES utilisateurs(id)
+);
+CREATE TABLE IF NOT EXISTS tickets_poste (
+  ticket_hash TEXT PRIMARY KEY,
+  poste_id INTEGER NOT NULL REFERENCES postes(id),
+  expire_le TEXT NOT NULL,
+  utilise INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY,
   horodatage TEXT NOT NULL,
@@ -407,6 +435,9 @@ function ouvrir(fichier) {
   const db = new DatabaseSync(fichier);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  // Évolutions du schéma sur une base existante.
+  const colonnes = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+  if (!colonnes('impliques').includes('au_poste_secours')) db.exec('ALTER TABLE impliques ADD COLUMN au_poste_secours TEXT');
   const ins = db.prepare('INSERT OR IGNORE INTO parametres (cle, valeur) VALUES (?, ?)');
   for (const [k, v] of Object.entries(PARAMETRES_DEFAUT)) ins.run(k, v);
   return enrichir(db);

@@ -11,7 +11,7 @@ function exiger(...roles) {
 }
 
 // Membre de l'ASSDCA (ni mairie ni autorité).
-function membreAssdca(req, res, next) {
+function membreAssdca(req, res, next) { // (les secouristes du poste de secours sont membres de l'ASSDCA)
   if (!req.u.commune_id && !aRole(req.u, 'autorite', ...ROLES_MAIRIE)) return next();
   next(refuser());
 }

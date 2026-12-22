@@ -34,6 +34,10 @@ Mot de passe de tous les comptes de démonstration : `Demo-2026!`. En mode démo
 
 Toutes les communes, personnes et adresses sont fictives.
 
+## Terrain : plusieurs postes sans internet
+
+Une clé USB par PC, toutes identiques ; le rôle est fixé à la première utilisation (`DEMARRER`) : poste de commandement (serveur), poste du CARE (accueil, poste de secours…) ou poste de commandement de secours. Sur le Wi-Fi du routeur 4G, les postes retrouvent le poste de commandement sans internet (question en diffusion UDP sur le port 41234, puis balayage du réseau local). Chaque clé est enrôlée par un code à usage unique (menu « Postes du CARE ») et peut être révoquée. Le poste de commandement de secours copie la base toutes les 15 s (`/api/replication`, réservé à sa clé) et reprend la main sur la commande `REPRISE`. Voir `LISEZ-MOI.txt`, section 5.
+
 ## Adresse fixe
 
 La page `index.html`, publiée par GitHub Pages à l’adresse `https://assdca-76.github.io/hebergement/`, retrouve le PC serveur (adresse annoncée et signée sur ntfy.sh, accès par cloudflared) et y redirige, sur le modèle de la régulation des DPS.

@@ -9,9 +9,10 @@ Il faut donc une connexion internet la premiere fois.
 
 1. ESSAYER (DONNEES FICTIVES)
 -----------------------------
-- Windows : double-clic sur "DEMARRER" (DEMARRER.bat), puis tapez 2.
+- Windows : double-clic sur "DEMARRER" (DEMARRER.bat), puis tapez 4.
+  (Sur la cle du poste de commandement : tapez D dans les 4 secondes.)
 - Mac : clic droit sur "DEMARRER.command" > Ouvrir (la premiere fois
-  seulement ; ensuite double-clic), puis tapez 2.
+  seulement ; ensuite double-clic), puis tapez 4.
 - Le navigateur s'ouvre sur http://localhost:8092 avec un incendie fictif en cours
   (centre ouvert, 16 personnes accueillies).
 - Mot de passe de tous les comptes : Demo-2026!
@@ -30,7 +31,8 @@ Il faut donc une connexion internet la premiere fois.
 
 2. UTILISATION REELLE
 ---------------------
-- Double-clic sur "DEMARRER" (Mac : "DEMARRER.command"), puis tapez 1.
+- Double-clic sur "DEMARRER" (Mac : "DEMARRER.command"), puis tapez 1
+  (poste de commandement). Les fois suivantes, la cle demarre directement.
 - Premiere fois : le navigateur demande de creer le compte administrateur
   (uniquement possible sur ce PC).
 - Puis, dans Administration :
@@ -67,3 +69,51 @@ Administration > Envois. Les appels vocaux automatiques ne sont pas possibles.
 - MISE A JOUR : remplacer tous les fichiers SAUF les dossiers "data" et "outils".
 - Avant toute utilisation reelle avec des personnes hebergees : avis du
   delegue a la protection des donnees et exercice avec une commune pilote.
+
+5. SUR LE TERRAIN : PLUSIEURS POSTES, AVEC OU SANS INTERNET
+-----------------------------------------------------------
+Principe : une cle USB par PC. Toutes les cles contiennent le meme dossier
+(copie de celui-ci, avec "outils"). Le role de chaque cle est fixe a sa
+premiere utilisation, puis reconnu automatiquement.
+
+  Cle "Poste de commandement" (1)   : le serveur du CARE, avec la base.
+  Cles "Poste du CARE" (2)          : accueil, poste de secours, autres postes.
+  Cle "Poste de commandement de secours" (3) : copie de la base toutes les 15 s,
+                                      reprend la main en cas de panne.
+
+RESEAU : tous les PC (et les telephones des benevoles) sur le Wi-Fi du routeur
+4G de l'ASSDCA. Sans signal (zone blanche), le routeur fournit quand meme le
+Wi-Fi local : tout fonctionne entre les postes, sans internet ni GitHub.
+Dans le routeur : desactiver "l'isolation des clients" (AP isolation).
+
+MISE EN PLACE (une fois par cle, sur le terrain ou a l'avance)
+1. Poste de commandement : DEMARRER, choix 1. La premiere fois, Windows
+   demande d'autoriser Node.js sur le reseau : cocher "Reseaux prives" et
+   "Autoriser l'acces" (droits administrateur du PC necessaires, une fois).
+   Le reseau Wi-Fi du CARE doit etre declare "Prive" dans Windows.
+2. Dans l'application : menu "Postes du CARE" > choisir le type (Accueil,
+   Poste de secours...) et un nom > "Obtenir un code" (valable 15 minutes).
+3. Sur le PC du poste : brancher sa cle, DEMARRER, choix 2 (ou 3 pour le
+   poste de commandement de secours), taper le code.
+   Le PC retrouve seul le poste de commandement et ouvre la bonne page :
+   enregistrement pour l'accueil, poste de secours pour le poste de secours.
+   Chaque personne se connecte ensuite avec son propre compte.
+4. Les fois suivantes : brancher la cle, DEMARRER. C'est tout.
+
+PENDANT LE DISPOSITIF
+- "Postes du CARE" montre chaque poste : connecte / hors ligne, dernier contact.
+- Laisser ouvertes les fenetres noires : sur un poste, elle surveille la
+  liaison et rouvre le navigateur si le poste de commandement change.
+- Une cle perdue : "Postes du CARE" > Revoquer. Elle ne peut plus se connecter.
+- Telephones des benevoles : Wi-Fi du CARE, puis l'adresse affichee en haut de
+  "Postes du CARE" (ex. http://192.168.8.10:8091).
+
+PANNE DU POSTE DE COMMANDEMENT
+Sur le PC du poste de commandement de secours : taper REPRISE puis Entree.
+Il devient le poste de commandement avec la derniere copie (15 s au plus de
+saisies perdues). Les cles de poste le retrouvent seules ; chacun se
+reconnecte. Ne JAMAIS faire tourner deux postes de commandement en meme temps.
+Apres la reprise, cette cle demarre ensuite comme poste de commandement.
+
+CHANGER LE ROLE D'UNE CLE : supprimer dans son dossier "data" le fichier
+poste.json (poste) ou secours.json (secours), puis relancer DEMARRER.

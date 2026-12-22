@@ -57,17 +57,19 @@ function creerApp({ db, demo = false }) {
         req.uPartiel = u;
       }
     }
+    req.poste = require('./services/postes').lirePoste(db, lireCookie(req, 'hu_poste'));
     req.flash = (texte, type = 'erreur') => { if (req.session) flashs.set(req.session.id, { texte, type }); };
     res.locals.alerte = req.session ? flashs.get(req.session.id) : null;
     if (req.session) flashs.delete(req.session.id);
-    res.rendre = (opts) => res.send(String(page({ u: req.u, alerte: res.locals.alerte, ...opts })));
+    res.rendre = (opts) => res.send(String(page({ u: req.u, alerte: res.locals.alerte, poste: req.poste, ...opts })));
     req.ip2 = req.ip;
     next();
   });
 
   // ---------- Authentification ----------
   const tentatives = new Map();
-  app.get('/connexion', (req, res) => (aucunCompte() ? res.redirect('/installation') : res.rendre({ titre: 'Connexion', corps: formConnexion(demo) })));
+  const suite = (req) => (req.query.suite && /^\/(?![\/\\])/.test(String(req.query.suite)) ? `?suite=${encodeURIComponent(String(req.query.suite))}` : '');
+  app.get('/connexion', (req, res) => (aucunCompte() ? res.redirect('/installation') : res.rendre({ titre: 'Connexion', corps: formConnexion(demo, null, suite(req)) })));
   app.post('/connexion', (req, res) => {
     const cle = `${req.ip}|${String(req.body.email).toLowerCase()}`;
     const t = tentatives.get(cle) || { n: 0, jusqua: 0 };
@@ -83,7 +85,7 @@ function creerApp({ db, demo = false }) {
     const sid = jeton(32);
     db.run('INSERT INTO sessions (id, utilisateur_id, expire_le) VALUES (?,?,?)', sid, u.id, iso(ajouterMinutes(maintenant(), DUREE_SESSION_H * 60)));
     poserCookie(req, res, sid);
-    res.redirect('/connexion/2fa');
+    res.redirect(`/connexion/2fa${suite(req)}`);
   });
 
   app.get('/connexion/2fa', async (req, res) => {
@@ -103,12 +105,12 @@ function creerApp({ db, demo = false }) {
     if (!verifierTotp(u.totp_secret, req.body.code)) {
       auditer(db, { utilisateurId: u.id, action: '2fa_echec', ip: req.ip });
       req.flash('Code incorrect.');
-      return res.redirect('/connexion/2fa');
+      return res.redirect(`/connexion/2fa${suite(req)}`);
     }
     db.run('UPDATE sessions SET deux_facteurs_ok = 1 WHERE id = ?', req.session.id);
     if (!u.totp_actif) db.run('UPDATE utilisateurs SET totp_actif = 1 WHERE id = ?', u.id);
     auditer(db, { utilisateurId: u.id, action: 'connexion', ip: req.ip });
-    res.redirect(req.query.suite && String(req.query.suite).startsWith('/') ? String(req.query.suite) : '/');
+    res.redirect(req.query.suite && /^\/(?![\/\\])/.test(String(req.query.suite)) ? String(req.query.suite) : '/');
   });
   app.post('/deconnexion', (req, res) => {
     if (req.session) db.run('DELETE FROM sessions WHERE id = ?', req.session.id);
@@ -145,6 +147,7 @@ function creerApp({ db, demo = false }) {
 
   // Réponse d'un bénévole à l'alerte depuis le lien SMS : un geste, sans connexion (MOB-06).
   require('./routes/reponse')(app);
+  require('./routes/postes').avantAuth(app);
 
   // Tout le reste exige une session authentifiée à deux facteurs.
   app.use((req, res, next) => {
@@ -172,11 +175,13 @@ function creerApp({ db, demo = false }) {
     req.on('close', () => { bus.off('evenement', f); clearInterval(ping); });
   });
 
+  require('./routes/postes').apresAuth(app);
   require('./routes/mairie')(app);
   require('./routes/pc')(app);
   require('./routes/centre')(app);
   require('./routes/impliques')(app);
   require('./routes/lot')(app);
+  require('./routes/poste-secours')(app);
   require('./routes/benevole')(app);
   require('./routes/admin')(app);
   require('./routes/api')(app);
@@ -205,10 +210,10 @@ function poserCookie(req, res, sid) {
   res.set('Set-Cookie', `hu_session=${sid}; Path=/; Max-Age=${DUREE_SESSION_H * 3600}; HttpOnly; SameSite=Lax${secure}`);
 }
 
-function formConnexion(demo, erreur) {
+function formConnexion(demo, erreur, suite = '') {
   return html`<section class="carte etroite"><h1>Connexion</h1>
   ${erreur ? html`<div class="message erreur">${erreur}</div>` : ''}
-  <form method="post" action="/connexion" class="pile">
+  <form method="post" action="/connexion${suite}" class="pile">
     <label>Adresse électronique<input type="email" name="email" required autocomplete="username" autofocus></label>
     <label>Mot de passe<input type="password" name="mot_de_passe" required autocomplete="current-password"></label>
     <button class="btn principal">Se connecter</button>

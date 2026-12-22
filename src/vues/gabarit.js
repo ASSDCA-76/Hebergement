@@ -13,14 +13,15 @@ function navigation(u) {
     return liens;
   }
   if (aRole(u, 'autorite')) return [['/autorite', 'Dispositifs en cours']];
-  if (aRole(u, 'cadre_astreinte', 'chef_dispositif', 'admin', 'resp_accueil', 'benevole_accueil', 'controle_acces', 'logistique')) liens.push(['/pc', 'Dispositifs']);
+  if (aRole(u, 'cadre_astreinte', 'chef_dispositif', 'admin', 'resp_accueil', 'benevole_accueil', 'controle_acces', 'logistique', 'poste_secours')) liens.push(['/pc', 'Dispositifs']);
   if (aRole(u, 'logistique', 'admin', 'cadre_astreinte', 'chef_dispositif')) liens.push(['/lot', 'Lot hébergement']);
+  if (aRole(u, 'admin', 'cadre_astreinte', 'chef_dispositif')) liens.push(['/postes', 'Postes du CARE']);
   liens.push(['/benevole', 'Mon espace bénévole']);
   if (aRole(u, 'admin')) liens.push(['/admin', 'Administration']);
   return liens;
 }
 
-function page({ titre, u, corps, demande = null, sousNav = null, live = null, actif = '', large = false, alerte = null }) {
+function page({ titre, u, corps, demande = null, sousNav = null, live = null, actif = '', large = false, alerte = null, poste = null }) {
   const nav = navigation(u);
   const mairie = u && aRole(u, ...ROLES_MAIRIE);
   return html`<!DOCTYPE html>
@@ -32,7 +33,7 @@ function page({ titre, u, corps, demande = null, sousNav = null, live = null, ac
 ${demande && demande.exercice ? html`<div class="bandeau-exercice">EXERCICE — aucun moyen réel n’est engagé</div>` : ''}
 <header class="entete"><a class="marque" href="/"><img src="/static/logo.png" alt=""><span><strong>ASSDCA</strong><small>Hébergement d’urgence</small></span></a>
 ${u ? html`<nav class="nav">${nav.map(([h, l]) => html`<a href="${h}"${actif === h ? brut(' class="actif"') : ''}>${l}</a>`)}</nav>
-<div class="qui"><span>${u.nom}</span><form method="post" action="/deconnexion"><button class="lien">Déconnexion</button></form></div>` : ''}
+<div class="qui">${poste ? html`<span class="badge poste">${poste.nom}</span>` : ''}<span>${u.nom}</span><form method="post" action="/deconnexion"><button class="lien">Déconnexion</button></form></div>` : ''}
 </header>
 ${mairie ? html`<div class="rappel-secours" role="note"><strong>En cas d’urgence vitale, appelez le 18, le 15 ou le 112.</strong> Cet outil ne remplace pas l’alerte des secours.</div>` : ''}
 ${sousNav ? html`<div class="disposition">${sousNav}${contenuPrincipal(large, alerte, corps)}</div>` : contenuPrincipal(large, alerte, corps)}
@@ -66,6 +67,7 @@ function compteursMenu(d) {
     urgentes: n("SELECT COUNT(*) n FROM requetes WHERE demande_id = ? AND statut != 'fait' AND urgent = 1", d.id),
     attente: n("SELECT COUNT(*) n FROM mobilisations WHERE demande_id = ? AND reponse = 'en_attente'", d.id),
     pointage: n('SELECT COUNT(*) n FROM pointages WHERE demande_id = ? AND clos_le IS NULL', d.id),
+    ps: n("SELECT COUNT(*) n FROM impliques WHERE demande_id = ? AND fusionne_dans IS NULL AND au_poste_secours IS NOT NULL AND statut NOT IN ('parti','oriente')", d.id),
     fiches: base.all('SELECT code, titre FROM fiches_reflexes ORDER BY id'),
   };
 }
@@ -76,17 +78,19 @@ function navDispositif(d, u, actif) {
   const c = compteursMenu(d);
   const pastille = (v, alerte) => (v ? html` <span class="pastille ${alerte ? 'alerte' : ''}">${v}</span>` : '');
   const accesSeul = aRole(u, 'controle_acces') && !aRole(u, 'chef_dispositif', 'resp_accueil', 'benevole_accueil', 'admin', 'cadre_astreinte') && d.chef_dispositif_id !== u.id;
+  const psSeul = aRole(u, 'poste_secours') && !aRole(u, 'chef_dispositif', 'resp_accueil', 'benevole_accueil', 'admin', 'cadre_astreinte') && d.chef_dispositif_id !== u.id;
   const nominatif = aRole(u, 'chef_dispositif', 'resp_accueil', 'benevole_accueil', 'admin', 'cadre_astreinte') || d.chef_dispositif_id === u.id;
   const rubriques = [
-    { titre: 'Pilotage', onglets: ['', '/centre'], liens: [[b, 'Synthèse'], [`${b}/centre`, 'Tableau de bord du CARE'], [`${b}/centre#plan`, 'Plan d’occupation'], [`${b}/points`, 'Points de situation']] },
+    { titre: 'Pilotage', onglets: ['', '/centre'], liens: [[b, 'Synthèse'], [`${b}/centre`, 'Tableau de bord du CARE'], [`${b}/centre#plan`, 'Plan d’occupation'], [`${b}/points`, 'Points de situation'], ['/postes', 'Postes connectés']] },
     { titre: 'Équipe et moyens', onglets: ['/mobilisation', '/lot'], liens: [[`${b}/mobilisation`, 'Mobilisation', pastille(c.attente)], [`${b}/lot`, 'Lot : départ, consommation, retour'], ['/lot', 'Inventaire du lot']] },
     nominatif && { titre: 'Impliqués', onglets: ['/impliques', '/enregistrer'], liens: [[`${b}/impliques`, 'Liste des impliqués', pastille(c.presents)], [`${b}/enregistrer`, 'Enregistrer une arrivée'], [`/hors-ligne/${d.id}`, 'Enregistrement hors connexion'], [`${b}/depart`, 'Départs et solutions de sortie']] },
+    { titre: 'Poste de secours', onglets: ['/poste-secours'], liens: [[`${b}/poste-secours`, 'Personnes au poste de secours', pastille(c.ps)]] },
     { titre: 'Sécurité', onglets: ['/acces', '/pointage'], liens: [[`${b}/acces`, 'Contrôle des accès', pastille(c.sortis)], [`${b}/pointage`, c.pointage ? 'Pointage général (en cours)' : 'Pointage général', pastille(c.alertes, true)], [`${b}/evacuation`, 'Liste d’évacuation']] },
     nominatif && { titre: 'Accompagnement', onglets: ['/demandes', '/proches'], liens: [[`${b}/demandes`, 'Demandes des impliqués', pastille(c.aFaire, c.urgentes)], [`${b}/proches`, 'Renseignements aux proches']] },
     { titre: 'Communication', onglets: ['/messagerie', '/main-courante'], liens: [[`${b}/messagerie`, 'Messagerie avec la mairie'], [`${b}/main-courante`, 'Main courante']] },
     { titre: 'Fiches réflexes', onglets: ['/fiches'], liens: (c.fiches || []).map((f) => [`${b}/fiches#${f.code}`, f.titre]) },
     { titre: 'Fin de dispositif', onglets: ['/cloture'], liens: [[`${b}/cloture`, 'Levée et clôture'], [`${b}/bilan`, 'Bilan']] },
-  ].filter(Boolean).filter((g) => !accesSeul || g.titre === 'Sécurité');
+  ].filter(Boolean).filter((g) => (!accesSeul || g.titre === 'Sécurité') && (!psSeul || g.titre === 'Poste de secours'));
   return html`<aside class="menu-care"><details class="menu-repli" open><summary>☰ Menu du CARE</summary>
     <div class="care-tete"><span class="care-titre">CARE</span><span class="ref">${d.reference}</span>${badgeDemande(d.statut)}
       <p>${d.nature} — ${d.nb_personnes} pers. estimées</p>${c.alertes ? html`<a class="care-alerte" href="${b}/centre">⚠ ${c.alertes} alerte(s) en cours</a>` : ''}</div>

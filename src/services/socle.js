@@ -12,6 +12,7 @@ const ROLES = {
   resp_accueil: 'Responsable accueil',
   benevole_accueil: 'Bénévole accueil',
   controle_acces: 'Contrôle des accès',
+  poste_secours: 'Poste de secours (secouriste)',
   benevole: 'Bénévole',
   admin: 'Administrateur',
   autorite: 'Lecture autorité (préfecture)',
